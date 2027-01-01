@@ -1,0 +1,10 @@
+// Modellerin saglamligi: yonler disari bakar, ucgen sayisi olculu, hicbir sayi bozuk degil. Ciktisi Kotlin ile karsilastirilir.
+import * as m from '../.claude/skills/premium/kod/modelleme.mjs'; import { Kalite } from '../.claude/skills/premium/kod/kalite.mjs';
+const topla = (ad, a, hacim) => { let ters = 0, V = 0, boz = 0; const v = a.v; for (const k of v) if (!Number.isFinite(k)) boz++;
+  for (let k = 0; k < a.i.length; k += 3) { const q = [0, 1, 2].map(e => a.i[k + e] * 8), P = q.map(j => v.slice(j, j + 3)), u = [0, 1, 2].map(e => P[1][e] - P[0][e]), w = [0, 1, 2].map(e => P[2][e] - P[0][e]), c = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; if (Math.hypot(...c) < 1e-9) continue; let d = 0; for (const j of q) for (let e = 0; e < 3; e++) d += c[e] * v[j + 3 + e]; if (d <= 0) ters++; V += (P[0][0] * c[0] + P[0][1] * c[1] + P[0][2] * c[2]) / 6; }
+  const s = v.reduce((t, x, k) => t + x * ((k * 7) % 13 + 1), 0); console.log(ad, a.say, a.i.length / 3, s.toFixed(1)); if (boz || ters || (hacim && Math.abs(V / hacim - 1) > .03)) { console.error('HATA', ad, { boz, ters, V, hacim }); process.exitCode = 1; } a.dizi(); };
+topla('kutu', m.kutu(2, 3, 4, .05), 24); topla('kutu0', m.kutu(1, 1, 1, .2)); topla('torna', m.torna([[0, 0], [1, 0], [1, 2], [0, 2]], 64), 2 * Math.PI); topla('tornaYumusak', m.torna([[0, 0], [1, 1], [0, 2]], 16, false));
+for (const [ad, a] of Object.entries(m.bina())) topla('bina.' + ad, a); for (const [ad, a] of Object.entries(m.vapur())) topla('vapur.' + ad, a);
+console.log('dalga', m.dalgaYukseklik(3.3, -7.1, 12.5, 1).toFixed(4));
+const iz = (ad, f) => { const k = new Kalite(16.7, 3); let o = ''; for (let i = 0; i < 2000; i++) if (k.kare(f(i, k.b))) o += i + ':' + k.b + ' '; console.log('kalite', ad, o || '-', 'son', k.b); return k.b; };
+if (iz('hizli', () => 16.6) !== 3 || iz('donuk', () => 900) !== 0 || iz('orta', (i, b) => b > 1 ? 33.3 : 16.6) !== 1 || iz('takilma', i => i % 20 ? 16.6 : 80) !== 3) { console.error('HATA kalite'); process.exitCode = 1; }
